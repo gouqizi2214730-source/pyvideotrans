@@ -48,7 +48,7 @@ class OpenAICampat(BaseTrans):
         return client.responses.create(**kwargs)
 
     @retry(retry=retry_if_not_exception_type(NO_RETRY_EXCEPT), stop=(stop_after_attempt(settings.get('retry_nums'))), wait=wait_fixed(2), before=before_log(logger, logging.INFO),after=after_log(logger, logging.INFO))
-    def _item_task(self, data: str) -> str:
+    def _item_task(self, data: str,prev_text=None,next_text=None) -> str:
         """
 
         Args:
@@ -69,20 +69,33 @@ class OpenAICampat(BaseTrans):
             "temperature":float(self.temperature)
         }
         try:
+            context_info=''
+            if prev_text or next_text:
+                context_info+='<CONTEXT>'
+                if prev_text:
+                    context_info+=f'\nPREV: \n{prev_text}\n'
+                if next_text:
+                    context_info+=f'\nNEXT: \n{next_text}\n'
+                context_info+='</CONTEXT>'
+            item_prompt=self.prompt.replace('{batch_input}', f'{data}').replace('{context_info}',context_info)
+
+            # logger.debug(f'{item_prompt=}')
+
             message = [
                 {
                     'role': 'system',
                     'content': 'You are a top-tier Subtitle Translation Engine.'},
                 {
                     'role': 'user',
-                    'content': self.prompt.replace('{batch_input}', f'{data}')
+                    'content': item_prompt
                 },
             ]
             if self.ainame =='chatgpt' and self.api_url.endswith('/responses'):
                 kwargs["instructions"]=message[0]['content']
                 kwargs["input"]=message[1]['content']
                 kwargs["max_output_tokens"]=int(self.max_tokens)
-                kwargs["reasoning"]={"effort":self.reasoning_effort or "none"}
+                if self.reasoning_effort:
+                    kwargs["reasoning"]={"effort":self.reasoning_effort}
                 response = self._create_responses(kwargs)
                 result = response.output_text
             else:
@@ -99,7 +112,7 @@ class OpenAICampat(BaseTrans):
                 response = self._create_completion(kwargs)
                 result = response.choices[0].message.content.strip()
             result = re.sub(r'<think>(.*?)</think>', '', result, flags=re.I | re.S)
-            match = re.search(r'<TRANSLATE_TEXT>(.*?)</TRANSLATE_TEXT>', result, flags=re.S | re.I)
+            match = re.search(r'<TRANSLATED_TEXT>(.*?)</TRANSLATED_TEXT>', result, flags=re.S | re.I)
             if match:
                 return match.group(1)
             return result.strip()
@@ -124,7 +137,7 @@ class OpenAICampat(BaseTrans):
             prompts_template = Path(f'{ROOT_DIR}/videotrans/prompts/resegment/llm_re.txt').read_text(encoding='utf-8').replace('{max_speech_s}',str(settings.get('max_speech_duration_s',5)))
         else:
             prompts_template = Path(f'{ROOT_DIR}/videotrans/prompts/resegment/llm.txt').read_text(encoding='utf-8')
-        chunk_size = int(settings.get('llm_chunk_size', 20))
+        chunk_size = int(settings.get('llm_chunk_size',40))
 
         kwargs={
                 "model":self.model_name,
@@ -154,15 +167,17 @@ class OpenAICampat(BaseTrans):
                 }
             ]
             if self.ainame =='chatgpt' and self.api_url.endswith('/responses'):
-                response = self._create_responses({
+                response_kwargs={
                     "model":self.model_name,
                     "temperature":self.temperature,
                     "timeout":600,
                     "instructions":message[0]['content'],
                     "input":message[1]['content'],
-                    "max_output_tokens":int(self.max_tokens),
-                    "reasoning":{"effort":self.reasoning_effort or "none"}
-                })
+                    "max_output_tokens":int(self.max_tokens)
+                }
+                if self.reasoning_effort:
+                    response_kwargs["reasoning"]={"effort":self.reasoning_effort}
+                response = self._create_responses(response_kwargs)
                 result=response.output_text
             else:
                 kwargs["messages"]=message

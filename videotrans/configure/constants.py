@@ -36,7 +36,7 @@ DEEPGRAM_ASR_MODELS =  "nova-3,nova-2,whisper-large"
 GEMINI_ASR_MODELS = "gemini-3.5-transcribe"
 WHISPER_CPP_MODELS = "ggml-tiny.bin,ggml-base.bin,ggml-small.bin,ggml-medium.bin,ggml-large-v1.bin,ggml-large-v2.bin,ggml-large-v3.bin,ggml-large-v3-turbo.bin"
 QWEN_ASR_MODELS = 'qwen3-asr-flash,qwen-audio-3.0-asr-flash,fun-asr-flash-2026-06-15'
-OPENAIRECOGNAPI_MODELS = "whisper-1,gpt-4o-transcribe,gpt-4o-mini-transcribe,gpt-4o-transcribe-diarize"
+OPENAIRECOGNAPI_MODELS = "whisper-1,gpt-transcribe,gpt-4o-transcribe,gpt-4o-mini-transcribe,gpt-4o-transcribe-diarize"
 OPENROUTER_ASR_MODELS = "microsoft/mai-transcribe-2,microsoft/mai-transcribe-1.5,nvidia/nemotron-3.5-asr-streaming-multilingual-0.6b,nvidia/parakeet-tdt-0.6b-v3,mistralai/voxtral-small-24b-2507-stt,mistralai/voxtral-mini-3b-2507,mistralai/voxtral-mini-transcribe,qwen/qwen3-asr-1.7b,qwen/qwen3-asr-0.6b,qwen/qwen3-asr-flash-2026-02-10,openai/gpt-4o-mini-transcribe,openai/gpt-transcribe,openai/whisper-large-v3-turbo,openai/whisper-large-v3,openai/gpt-4o-transcribe,openai/whisper-1,fish-audio/transcribe-1,x-ai/grok-stt-1.0,deepgram/nova-3,meta/muse-voice-transcribe-1.0,"
 CAMBAI_ASR_MODELS='mars-flash,mars-pro,mars-instruct'
 SILICONFLOW_ASR_MODELS = "XingChenAGI/XingChenGSR-V1.0,XingChenAGI/XingChenASR-V3.2-Ultra,Qwen/Qwen3-ASR-1.7B,XingChenAGI/XingChenASR-V3.2,FunAudioLLM/SenseVoiceSmall"
@@ -119,9 +119,9 @@ AUDIOCPP_ASR_MODELS={
 
 
 #---------文本模型 字幕翻译模型 =====================================
-GEMINI_MODELS = "gemini-3.8-flash,gemini-3.7-flash,gemini-3.6-flash,gemini-3.5-flash,gemini-pro-latest,gemini-flash-latest,gemini-2.5-pro,gemini-2.5-flash"
+GEMINI_MODELS = "gemini-3.8-flash,gemini-3.7-flash,gemini-3.6-flash,gemini-3.5-flash,gemini-pro-latest,gemini-flash-latest"
 BAILIAN_MODELS = "qwen-mt-turbo,qwen-mt-plus,qwen-mt-flash,qwen-mt-lite,qwen3.8-flash,qwen3.8-max,qwen3.7-plus,qwen3.7-flash,qwen3.7-max,qwen3.6-flash,qwen3.5-flash"
-CHATGPT_MODELS = "gpt-5.6-sol,gpt-5.6-luna,gpt-5.5,gpt-5.5-pro,gpt-5.4-pro,gpt-5.4,gpt-5.4-mini,gpt-5,gpt-5-mini"
+CHATGPT_MODELS = "gpt-5.6-sol,gpt-5.6-luna,gpt-5.5,gpt-5.5-pro,gpt-5.4-pro,gpt-5.4,gpt-5.4-mini"
 AZURE_MODELS = "gpt-5.5,gpt-5.4-mini, gpt-5.4-nano, gpt-5.4, gpt-5.4-pro,gpt-5.1, gpt-5.1-chat"
 LOCALLLM_MODELS = "qwen3.6,deepseek-v4-flash"
 ZHIPUAI_MODELS = "glm-5.3,glm-5.2,glm-5.1,glm-5, glm-4.7, glm-4.7-flash, glm-4.6,glm-4.5-flash"
@@ -137,8 +137,8 @@ STANDARDCOMPUTE_MODELS = "StandardCompute,deepseek/deepseek-v4.1-flash,deepseek/
 # Public text models: https://router.worldclaw.ai/models (2026-11-09).
 # Vendor-prefixed ids from https://api.martllm.com/v1/models (2026-11-10).
 UBERLLM_MODELS = "deepseek/deepseek-v4.1-flash,deepseek/deepseek-v4-pro,qwen/qwen3.5-flash,openai/gpt-5.4-mini,openai/gpt-5.5,anthropic/claude-haiku-4.5,anthropic/claude-sonnet-4.6,google/gemini-3.8-flash"
-# Vendor-prefixed ids from https://router.requesty.ai/v1/models (2026-11-15).
-REQUESTY_MODELS = "openai/gpt-5.4-mini,openai/gpt-5.4,anthropic/claude-haiku-4-5,anthropic/claude-sonnet-5,google/gemini-2.5-flash,google/gemini-3.5-flash,deepseek/deepseek-chat"
+# Vendor-prefixed ids from https://router.requesty.ai/v1/models (2026-11-15), without google/gemini-2.5-flash (shut down 2026-12-01).
+REQUESTY_MODELS = "openai/gpt-5.4-mini,openai/gpt-5.4,anthropic/claude-haiku-4-5,anthropic/claude-sonnet-5,google/gemini-3.5-flash,deepseek/deepseek-chat"
 # Vendor-prefixed ids from https://api.trustedrouter.com/v1/models (2026-11-15); "trustedrouter/auto" is the routed model.
 TRUSTEDROUTER_MODELS = "deepseek/deepseek-v4-flash,trustedrouter/auto,deepseek/deepseek-v4-pro,qwen/qwen3.5-flash,openai/gpt-5.4-mini,anthropic/claude-haiku-4.5,anthropic/claude-sonnet-4.5,google/gemini-3.8-flash"
 # OpenLLM chain aliases; provider models are listed by GET /v1/models as "<provider>/<model>" (https://docs.openllm.sh).
@@ -168,10 +168,10 @@ XIAOMI_MODELS = 'mimo-v2.6-flash,mimo-v2.6-pro,mimo-v2.5-pro,mimo-v2.5'
 INFISTAR_MODELS = "gpt-5.4-mini,deepseek-v4-flash,gpt-5.4,claude-sonnet-5,gemini-3.8-flash,qwen3.7-plus"
 
 #---------TTS 语音合成模型=====================================================
-GEMINI_TTS_MODELS = "gemini-3.1-flash-tts-preview,gemini-3.8-flash-tts,gemini-2.5-flash-preview-tts,gemini-2.5-pro-preview-tts"
+GEMINI_TTS_MODELS = "gemini-3.8-flash-tts"
 BAILIAN_TTS_MODELS = 'qwen3-tts-flash,qwen3-tts-instruct-flash,qwen-tts-latest,qwen-tts'
 OPENAI_TTS_MODELS = "tts-1,tts-1-hd,gpt-4o-mini-tts"
-OPENROUTER_TTS_MODELS = "qwen/qwen-audio-3.0-tts-flash,qwen/qwen-audio-3.0-tts-plus,microsoft/mai-voice-2-flash,x-ai/grok-voice-tts-1.0,google/gemini-3.1-flash-tts-preview,deepgram/flux-tts:free,canopylabs/orpheus-3b-0.1-ft,hexgrad/kokoro-82m,mistralai/voxtral-mini-tts-2603"
+OPENROUTER_TTS_MODELS = "qwen/qwen-audio-3.0-tts-flash,qwen/qwen-audio-3.0-tts-plus,microsoft/mai-voice-2-flash,x-ai/grok-voice-tts-1.0,google/gemini-3.8-flash-tts,google/gemini-3.8-flash-lite-tts,deepgram/flux-tts:free,canopylabs/orpheus-3b-0.1-ft,hexgrad/kokoro-82m,mistralai/voxtral-mini-tts-2603"
 SILICONFLOW_TTS_MODELS = "fnlp/MOSS-TTSD-v0.5,FunAudioLLM/CosyVoice2-0.5B"
 MINIMAX_TTS_MODELS = "speech-2.8-hd,speech-2.8-turbo,speech-2.6-hd,speech-2.6-turbo,speech-02-hd,speech-02-turbo"
 ELEVENLABS_TTS_MODELS = "eleven_v4,eleven_v3,eleven_multilingual_v2"

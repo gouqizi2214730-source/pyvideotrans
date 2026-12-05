@@ -10,6 +10,16 @@ from videotrans.configure._paths import ROOT_DIR
 from videotrans.configure._logging import _write_with_retry
 
 
+RETIRED_GEMINI_TTS_MODELS = (
+    "gemini-3.1-flash-tts-preview",
+    "gemini-2.5-flash-preview-tts",
+    "gemini-2.5-pro-preview-tts",
+)
+RETIRED_OPENROUTER_TTS_MODELS = {
+    "google/gemini-3.1-flash-tts-preview": "google/gemini-3.8-flash-tts",
+}
+
+
 @dataclass
 class AppParams:
     """
@@ -35,6 +45,12 @@ class AppParams:
         if Path(self._json_path).exists():
             try:
                 loaded = json.loads(Path(self._json_path).read_text(encoding='utf-8'))
+                if loaded.get('gemini_ttsmodel') in RETIRED_GEMINI_TTS_MODELS:
+                    loaded['gemini_ttsmodel'] = default['gemini_ttsmodel']
+                # 将已下线的 OpenRouter TTS 模型迁移到其替代模型
+                saved = loaded.get('openrouter_tts_model')
+                if isinstance(saved, str) and saved in RETIRED_OPENROUTER_TTS_MODELS:
+                    loaded['openrouter_tts_model'] = RETIRED_OPENROUTER_TTS_MODELS[saved]
                 # 单独更新 f5tts_role
                 loaded['f5tts_role'] = self._add_default_roles(loaded.get('f5tts_role', ''), default['f5tts_role'])
                 default.update(loaded)
