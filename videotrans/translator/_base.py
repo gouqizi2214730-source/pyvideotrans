@@ -1,3 +1,4 @@
+import re
 import time,os
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -114,31 +115,32 @@ class BaseTrans(BaseCon):
             self.signal(text=tr('starttrans') + f' {i} ')
             result = self._get_cache(it)
             if not result:
-                result = cleartext( self._item_task( ("\n".join(it)).strip() ) )
+                prev_text,next_text=None,None
+                if i>0:
+                    prev_text="\n".join(split_source_text[i-1][-3:])
+                if i<len(split_source_text)-1:
+                    next_text="\n".join(split_source_text[i+1][:3])
+
+                result =  self._item_task("\n".join( [ f'[{j}] {t}' for j,t in enumerate(it)] ),prev_text=prev_text,next_text=next_text )
                 self._set_cache(it, result)
+
             sep_res = result.split("\n")
+            logger.debug(f'原始行数:{len(it)=},翻译后行数:{len(sep_res)=}')
             for x, result_item in enumerate(sep_res):
+                text=re.sub(r'^\s*?\[\s*?\d{1,3}\s*?]\s?','',result_item.strip())
                 if x < len(it):
-                    target_list.append(result_item.strip())
-                    self.signal(text=result_item + "\n", type='subtitle')
+                    target_list.append(text)
+                    self.signal(text=text + "\n", type='subtitle')
+                else:
+                    target_list[-1]+=' '+re.sub(r'^\s*?\[\s*?\d{1,3}\s*?]\s?','',text)
+                    logger.warning(f'译文行数多于原始行数，将多出的并入最后一行: {text=}')
+
             # 行数不匹配填充空行
             if len(sep_res) < len(it):
-                logger.debug(f'行数不匹配，原始：{len(it)}, 结果：{len(sep_res)}\n{it=}\n{sep_res=}')
+                logger.debug(f'译文行数少于原文行数，补充空白行: \n{it=}\n{sep_res=}')
                 tmp = ["" for x in range(len(it) - len(sep_res))]
                 target_list += tmp
             time.sleep(self.wait_sec)
-        max_i = len(target_list)
-        logger.debug(f'原始行数:{len(self.text_list)},翻译后行数:{max_i}')
-        _empty_line = 0
-        for i, it in enumerate(self.text_list):
-            text = target_list[i].strip() if i < max_i else ""
-            if not text:
-                _empty_line += 1
-            self.text_list[i]['text'] = text
-
-        if _empty_line >= len(self.text_list):
-            from videotrans.configure.excepts import TranslateSrtError
-            raise TranslateSrtError(tr("Translate result is empty")+f'\n{self=}')
         return self.text_list
 
 
@@ -207,19 +209,27 @@ class BaseTrans(BaseCon):
 
     def _get_key(self, it) -> str:
         it=serial(it)
-        return get_md5(f'{self.translate_type}-{self.api_url}-{self.aisendsrt}-{self.model_name}-{self.source_code}-{self.target_code}-{it}-{settings.get("ultimate_mini")}-{self.prompt or ""}')
-    
-    def _set_context(self,target_code=None):
+        return get_md5(f'{self.translate_type}-{self.api_url}-{self.aisendsrt}-{self.model_name}-{self.source_code}-{self.target_code}-{it}-{settings.get("ultimate_mini")}')
+
+    # 组装提示词 SRT
+    def _get_prompt(self,text:str=None,prev_text:str=None,next_text:str=None):
         if not self.text_list: return '' # LLM  error correction or LLM re-segment
-        lang_prompt=''
+        lang_prompt=context_info=last_prompt=''
         lang_prompt_file=f'{ROOT_DIR}/videotrans/prompts/language_prompts/{self.common_target_code}.txt'
         if Path(lang_prompt_file).exists():
+            # 本语言格式要求
             lang_prompt=Path(lang_prompt_file).read_text(encoding='utf-8')
-        prompt = get_prompt(ainame=self.ainame,aisendsrt=self.aisendsrt).replace('{lang}',target_code or self.target_code).replace('{lang_prompt}',lang_prompt)
-        # 极致精简
-        last_prompt=''
         if settings.get('ultimate_mini'):
+            # 极致精简
             last_prompt=Path(f'{ROOT_DIR}/videotrans/prompts/fragment/last_prompt.txt').read_text(encoding="utf-8")
-        return prompt.replace('{last_prompt}',last_prompt)
-
-
+        if prev_text or next_text:
+            # 前后相邻字幕
+            context_info+='<CONTEXT>'
+            if prev_text:
+                context_info+=f'\nPREV: \n{prev_text}\n'
+            if next_text:
+                context_info+=f'\nNEXT: \n{next_text}\n'
+            context_info+='</CONTEXT>'
+        prompt=get_prompt(ainame=self.ainame,aisendsrt=self.aisendsrt).replace('{lang}',self.target_code).replace('{lang_prompt}',lang_prompt).replace('{last_prompt}',last_prompt).replace('{batch_input}', f'{text}').replace('{context_info}',context_info)
+        logger.debug(f'_get_prompt:{self.ainame=},{self.aisendsrt=},{self.target_code=},{lang_prompt=},{last_prompt=},{context_info=}')
+        return prompt
