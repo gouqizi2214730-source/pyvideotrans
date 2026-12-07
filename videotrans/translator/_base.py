@@ -57,9 +57,6 @@ class BaseTrans(BaseCon):
         super().__post_init__()
         Path(TEMP_ROOT + f'/translate_cache').mkdir(parents=True, exist_ok=True)
         self.aisendsrt = settings.get('aisendsrt', False) and self.translate_type in translator.AI_TRANS_CHANNELS
-        if self.translate_type==translator.HYMT2_INDEX:
-            self.aisendsrt=False
-        self.trans_thread = int(settings.get('aitrans_thread', 20)) if self.aisendsrt else int(settings.get('trans_thread', 5))
 
     # 当是AI翻译渠道并且选中了`发送完整字幕`：data是  SRT格式字幕字符串
     # 当传统翻译渠道或未选`发送完整字幕`：data是 多行字幕文本字符串
@@ -68,6 +65,7 @@ class BaseTrans(BaseCon):
 
     # 实际操作 run  -> run_text|run_srt -> _item_task
     def run(self) -> List[SrtItem]:
+        self.trans_thread = int(settings.get('aitrans_thread', 20)) if self.aisendsrt else int(settings.get('trans_thread', 5))
         logger.debug(f'{self=}')
         try:
             if hasattr(self, '_download'):
@@ -136,11 +134,21 @@ class BaseTrans(BaseCon):
                     logger.warning(f'译文行数多于原始行数，将多出的并入最后一行: {text=}')
 
             # 行数不匹配填充空行
-            if len(sep_res) < len(it):
-                logger.debug(f'译文行数少于原文行数，补充空白行: \n{it=}\n{sep_res=}')
-                tmp = ["" for x in range(len(it) - len(sep_res))]
+            _diff=len(sep_res) < len(it)
+            if _diff<0:
+                logger.debug(f'译文行数少于原文{abs(_diff)}行，补充空白行: \n{it=}\n{sep_res=}')
+                tmp = ["" for x in range(abs(_diff))]
                 target_list += tmp
             time.sleep(self.wait_sec)
+        _target_len=len(target_list)
+        _text_len=len(self.text_list)
+        for i in range(_target_len):
+            if i < _text_len:
+                self.text_list[i]['text']=target_list[i]
+        if _text_len>_target_len:
+            for i in range(_target_len,_text_len):
+                self.text_list[i]['text']=''
+                logger.warning(f'第{i}条字幕缺失译文，置为空')
         return self.text_list
 
 
