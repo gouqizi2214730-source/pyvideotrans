@@ -17,7 +17,7 @@ def process_text_to_srt_str(input_text: str) -> str:
     text_str_list = []
     for line in text_lines:
         if len(line) > 50:
-            split_lines = re.split(r'(?<=[,.，。])', line)
+            split_lines = re.split(r'(?<=[,.!?;，。！？；])(?![,.!?;，。！？；])', line)
             text_str_list.extend([l.strip() for l in split_lines if l.strip()])
         else:
             text_str_list.append(line)
@@ -91,7 +91,7 @@ def format_time(s_time="", separate=',') -> str:
         ms = t[1].strip()
     else:
         ms = 0
-    hou = f'{int(hou):02}'[-2:]
+    hou = f'{int(hou):02}'
     min = f'{int(min):02}'[-2:]
     sec = f'{int(sec):02}'
     ms = f'{int(str(ms).ljust(3, "0")[:3]):03}'
@@ -151,6 +151,7 @@ def srt_str_to_listdict(srt_string: str) -> List[SrtItem]:
             text = ('\n'.join(text_lines)).strip()
             text = re.sub(r'[^\S\n]*</?br(?=[\s/>])[^>]*>[^\S\n]*', '\n', text, flags=re.IGNORECASE)
             text = re.sub(r'</?[a-zA-Z]+\b[^>]*>', '', text.replace("\r", '').strip(), flags=re.I | re.S)
+            text = re.sub(r'<(?:[0-9]{2,}:)?[0-5][0-9]:[0-5][0-9]\.[0-9]{3}>', '', text)
             text = re.sub(r'\n{2,}', '\n', text, flags=re.I | re.S).strip()
             _srtitem = SrtItem(
                 line=len(srt_list) + 1,

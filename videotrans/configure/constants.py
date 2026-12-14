@@ -95,7 +95,7 @@ AUDIOCPP_ASR_MODELS = {
         "audio_chunk_mode": "none",
         "allow_language_tag": True,
     },
-    "cohere_asr2": {
+    "cohere_asr2:nano": {
         "url": "/audio-cpp/audio.cpp-gguf/resolve/main/Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-nano-q8_0.gguf?download=true",
         "file": "Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-nano-q8_0.gguf",
         "languages": ["ar", "zh", "nl", "en", "fr", "de", "el", "it", "ja", "ko", "pl", "pt", "es","vi"],
@@ -103,6 +103,22 @@ AUDIOCPP_ASR_MODELS = {
         "allow_language_tag": True,
         "max_tokens": 1024
     },
+    "cohere_asr2": {
+        "url": "/audio-cpp/audio.cpp-gguf/resolve/main/Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-q8_0.gguf?download=true",
+        "file": "Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-q8_0.gguf",
+        "languages": ["ar", "zh", "nl", "en", "fr", "de", "el", "it", "ja", "ko", "pl", "pt", "es","vi"],
+        "audio_chunk_mode": "none",
+        "allow_language_tag": True,
+        "max_tokens": 1024
+    },
+    "confucius4_r2t2": {
+        "url": "/davidxifeng/Confucius4-R2T2-gguf/resolve/main/r2t2-q8_0.gguf?download=true",
+        "file": "Confucius4-R2T2-GGUF/r2t2-q8_0.gguf",
+        "languages": ["zh", "en", "ja", "ko", "de", "fr", "th","id", "vi", "es", "pt", "it", "ru", "ms"],
+        "audio_chunk_mode": "none",
+        "allow_language_tag": True
+    },
+
 
     "moss_transcribe_diarize": {
         "url": "/audio-cpp/audio.cpp-gguf/resolve/main/MOSS-Transcribe-Diarize-GGUF/moss-transcribe-diarize-q8_0.gguf?download=true",
@@ -150,6 +166,7 @@ AUDIOCPP_ASR_MODELS = {
         "max_tokens": 1024
     }
 }
+AUDIOCPP_RETURN_TIMESTAMP=['cohere_asr2','cohere_asr2:nano','nemotron_asr','parakeet_tdt']
 
 # ---------文本模型 字幕翻译模型 =====================================
 GEMINI_MODELS = "gemini-3.8-flash,gemini-3.7-flash,gemini-3.6-flash,gemini-3.5-flash,gemini-pro-latest,gemini-flash-latest"
@@ -172,8 +189,8 @@ STANDARDCOMPUTE_MODELS = "StandardCompute,deepseek/deepseek-v4.1-flash,deepseek/
 UBERLLM_MODELS = "deepseek/deepseek-v4.1-flash,deepseek/deepseek-v4-pro,qwen/qwen3.5-flash,openai/gpt-5.4-mini,openai/gpt-5.5,anthropic/claude-haiku-4.5,anthropic/claude-sonnet-4.6,google/gemini-3.8-flash"
 # Vendor-prefixed ids from https://router.requesty.ai/v1/models (2026-11-15), without google/gemini-2.5-flash (shut down 2026-12-01).
 REQUESTY_MODELS = "openai/gpt-5.4-mini,openai/gpt-5.4,anthropic/claude-haiku-4-5,anthropic/claude-sonnet-5,google/gemini-3.5-flash,deepseek/deepseek-chat"
-# Vendor-prefixed ids from https://api.trustedrouter.com/v1/models (2026-11-15); "trustedrouter/auto" is the routed model.
-TRUSTEDROUTER_MODELS = "deepseek/deepseek-v4-flash,trustedrouter/auto,deepseek/deepseek-v4-pro,qwen/qwen3.5-flash,openai/gpt-5.4-mini,anthropic/claude-haiku-4.5,anthropic/claude-sonnet-4.5,google/gemini-3.8-flash"
+# Vendor-prefixed ids from https://api.trustedrouter.com/v1/models (2026-11-15); "trustedrouter/auto" is the routed model; anthropic/claude-sonnet-4.5 replaced by anthropic/claude-sonnet-5.5 (retired 2026-11-30, checked 2026-12-13).
+TRUSTEDROUTER_MODELS = "deepseek/deepseek-v4-flash,trustedrouter/auto,deepseek/deepseek-v4-pro,qwen/qwen3.5-flash,openai/gpt-5.4-mini,anthropic/claude-haiku-4.5,anthropic/claude-sonnet-5.5,google/gemini-3.8-flash"
 # OpenLLM chain aliases; provider models are listed by GET /v1/models as "<provider>/<model>" (https://docs.openllm.sh).
 OPENLLM_MODELS = "lite,plus,ultra"
 # Unprefixed ids from https://aigrow.gg/v1/models (2026-11-21), which lists every model with its price and needs no key.
@@ -341,6 +358,7 @@ AUDIO_CPP_LINUX_VULKAN_HF = "/mortimerme/repocollect/resolve/main/audio-bin-ubun
 AUDIO_CPP_WIN_VULKAN_HF = "/mortimerme/repocollect/resolve/main/audio-bin-windows-x64-vulkan-portable.zip?download=true"
 # win cuda12.4 .zip
 AUDIO_CPP_WIN_HF = "/mortimerme/repocollect/resolve/main/audio-bin-windows-x64-cuda12.4.zip?download=true"
+AUDIOCPP_VAD_URL="/mortimerme/repocollect/resolve/main/silero_vad_16k.safetensors?download=true"
 
 AUDIO_CPP_MELBAND = "/audio-cpp/audio.cpp-gguf/resolve/main/Mel-Band-RoFormer-GGUF/mel-band-roformer-q8_0.gguf?download=true"
 AUDIO_CPP_BS = "/audio-cpp/audio.cpp-gguf/resolve/main/BS-RoFormer-ep368-GGUF/bs-roformer-ep368-q8_0.gguf?download=true"
