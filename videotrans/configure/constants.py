@@ -1,9 +1,11 @@
 from ._languages_dict import LISTEN_TEXT, LANGUAGE_M2M100, LANGUAGE_FIRERED3, LANG_CODE, SUBTITLE_CODE, SUBTITLE_CODE_B
-
+import platform
 # 支持的视频格式
 VIDEO_EXTS = ["mp4", "mkv", "mpeg", "avi", "mov", "mts", "webm", "ogg", "ts", "flv", "wmv"]
 # 支持的音频格式
 AUDIO_EXITS = ["mp3", "wav", "aac", "flac", "m4a", "ogg", "wma"]
+
+IS_MAC_INTEL=platform.system()=='Darwin' and "x86_64" in str(platform.machine())
 
 # -----------语音识别模型-----------------
 FASTER_MODELS_DICT = {
@@ -305,7 +307,7 @@ CRISPASR_URL_HF = '/mortimerme/repocollect/resolve/main/crispasr-win-cuda126.zip
 CRISPASR_VULKAN_URL_HF = '/mortimerme/repocollect/resolve/main/crispasr-win-vulkan.zip?download=true'
 # linux cuda gz
 CRISPASR_LINUX_URL_HF = '/mortimerme/repocollect/resolve/main/crispasr-linux-vulkan.tar.gz?download=true'
-CRISPASR_DARWIN_URL_HF = '/mortimerme/repocollect/resolve/main/crispasr-macos-arm64.tar.gz?download=true'
+CRISPASR_DARWIN_URL_HF = f'/mortimerme/repocollect/resolve/main/crispasr-macos-{"x86_64" if IS_MAC_INTEL else "arm64"}.tar.gz?download=true'
 
 # 内置说话人下载地址
 BUILTINT_URL_HF = [
@@ -356,7 +358,7 @@ SPACY_URL_HF = '/mortimerme/repocollect/resolve/main/spacy_ontonotes.zip?downloa
 
 # audio.cpp 无内层目录，直接解压到 root_dir/audio_cpp
 # macos arm64 .tar.gz
-AUDIO_CPP_MAC_HF = "/mortimerme/repocollect/resolve/main/audio-bin-macos-arm64-metal.tar.gz?download=true"
+AUDIO_CPP_MAC_HF = f"/mortimerme/repocollect/resolve/main/audio-bin-macos-{'x64-cpu' if IS_MAC_INTEL else 'arm64-metal'}.tar.gz?download=true"
 # ubuntu x64 vulkan .tar.gz
 AUDIO_CPP_LINUX_VULKAN_HF = "/mortimerme/repocollect/resolve/main/audio-bin-ubuntu-x64-vulkan-portable.tar.gz?download=true"
 # win vulkan .zip
@@ -372,7 +374,7 @@ ZIPENHANCER_HF = "/mortimerme/repocollect/resolve/main/zipenhancer.safetensors?d
 
 # llama  无内层目录，直接解压到 llama_cpp
 # llama mac arm64 .gz
-LLAMA_MAC_ARM_VULKAN = "/mortimerme/repocollect/resolve/main/llama-bin-macos-arm64.tar.gz?download=true"
+LLAMA_MAC_ARM = "/mortimerme/repocollect/resolve/main/llama-bin-macos-arm64.tar.gz?download=true"
 # ubuntu x64 vulkan .gz
 LLAMA_LINUX_VULKAN = "/mortimerme/repocollect/resolve/main/llama-bin-ubuntu-vulkan.tar.gz?download=true"
 # win cuda12.4 .zip
@@ -408,6 +410,25 @@ LLAMA_MODEL_MAP = {
 
 RUBBERBAN_WIN="/mortimerme/repocollect/resolve/main/rubberband-win.zip?download=true"
 
+# 人声背景声分离模型
+SOURCE_SPEARATE_MODELS=[
+            'spleeter',
+            'mel_band_roformer',
+            'bs_roformer',
+            'UVR-MDX-NET-Inst_HQ_4',
+            'UVR-MDX-NET-Inst_HQ_1',
+            'UVR-MDX-NET-Inst_HQ_2',
+            'UVR-MDX-NET-Inst_HQ_3',
+            'UVR-MDX-NET-Inst_HQ_5',
+            'UVR-MDX-NET-Inst_Main',
+            'UVR-MDX-NET-Inst_1',
+            'UVR-MDX-NET-Inst_2',
+            'UVR-MDX-NET-Inst_3'
+        ]
+# 降噪模型
+NOISE_MODELS=["dpdfnet2.onnx","dpdfnet4.onnx","dpdfnet8.onnx","zipenhancer"]
+# 说话人分离模型
+SPEAKER_MODELS=['built','nemotron-3-diarization', 'ali_CAM', 'pyannote']
 # ----------Rubberband 库安装提示------------------
 INSTALL_RUBBERBAND_TIPS = """Windows: For Windows systems, please download the file, extract it, and place it in the ffmpeg folder in the current directory. Use a better audio acceleration algorithm\nhttps://breakfastquay.com/files/releases/rubberband-4.0.0-gpl-executable-windows.zip
 Darwin: `brew install rubberband`  and  `uv add pyrubberband` Use a better audio acceleration algorithm
