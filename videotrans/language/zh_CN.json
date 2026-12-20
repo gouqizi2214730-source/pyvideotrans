@@ -196,7 +196,7 @@
   "No reference audio {} exists": "不存在参考音频 {}",
   "No result, no need to save": "没有翻译结果，无需保存",
   "No select videos": "尚未选择视频",
-  "No speech was detected, please make sure there is human speech in the selected audio/video and that the language is the same as the selected one.": "没有识别到任何说话声,请确认所选音视频中是否包含人类说话声，以及说话语言是否同所选一致",
+  "No speech was detected": "没有识别到任何说话声,请确认所选音视频中是否包含人类说话声，以及说话语言是否同所选一致",
   "No subtitles required": "没有需要配音的字幕",
   "No valid audio address or base64 audio data returned": "未返回有效音频地址或音频base64数据",
   "No valid audio address returned": "未返回有效音频地址",
@@ -1157,7 +1157,7 @@
     "llm_chunk_size_notice": "LLM大模型纠错时，每次发送多少条字幕，该值越大断句效果越好，一次性发送全部字幕最佳，但受限于最大输出token和上下文(max_token)，过长输入可能导致超出AI限制而失败，默认40条字幕",
     "llm_ai_type_notice": "LLM纠错时使用的AI渠道",
     "dont_notify_notice": "任务完成或失败后不显示桌面通知",
-    "uvr_model": "选择分离背景声时所用模型，默认spleeter,除mel_band_roformer外均为onnx模型，cpu运行，效果相近",
+    "uvr_model": "选择分离背景声时所用模型，默认 spleeter",
     "noise_separate_nums_notice": "人声背景声分离/降噪线程数，越大越快但占用资源越多",
     "batch_nums_notice": "批量翻译视频时，在此设置每批次同时翻译几个，默认0即不限制",
     "show_more_settings_notice": "为避免过多参数造成困扰，主界面默认隐藏大部分参数，如果选中这里将切换为默认显示所有参数",
@@ -1242,6 +1242,10 @@
   "Unset OPENAI_CUSTOM_HEADERS before using bf16.ai to avoid sending headers meant for another service.": "请先取消设置 OPENAI_CUSTOM_HEADERS，以免向 bf16.ai 发送其他服务的请求头。",
   "No ElevenLabs voices are available to test": "没有可供测试的 ElevenLabs 声音",
    "verify_ssl_title": "requests请求校验ssl证书",
-   "verify_ssl_notice": "requests请求校验ssl证书，默认不校验，选中可提高安全性"
+   "verify_ssl_notice": "requests请求校验ssl证书，默认不校验，选中可提高安全性",
+  "preset_name": "设置预设名称",
+  "preset": "预设",
+  "save_as": "另存为",
+  "enter_preset_name": "输入预设名字"
 
 }

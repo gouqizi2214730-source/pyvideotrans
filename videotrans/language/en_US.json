@@ -197,7 +197,7 @@
   "No reference audio {} exists": "Reference audio {} not found",
   "No result, no need to save": "No translation output to save",
   "No select videos": "No videos selected",
-  "No speech was detected, please make sure there is human speech in the selected audio/video and that the language is the same as the selected one.": "No speech detected. Please verify media contains audible speech matching the selected language.",
+  "No speech was detected": "No speech detected. Please verify media contains audible speech matching the selected language.",
   "No subtitles required": "No subtitles available for dubbing",
   "No valid audio address or base64 audio data returned": "No valid audio URL or Base64 data returned",
   "No valid audio address returned": "No valid audio URL returned",
@@ -1243,7 +1243,11 @@
   "Unset OPENAI_CUSTOM_HEADERS before using bf16.ai to avoid sending headers meant for another service.": "Unset OPENAI_CUSTOM_HEADERS before using bf16.ai to avoid sending headers meant for another service.",
   "No ElevenLabs voices are available to test": "No ElevenLabs voices are available to test",
   "verify_ssl_title": "Requests request to verify the SSL certificate",
-  "verify_ssl_notice": "Requests requests to verify the SSL certificate. Verification is disabled by default; selecting this option improves security."
+  "verify_ssl_notice": "Requests requests to verify the SSL certificate. Verification is disabled by default; selecting this option improves security.",
+  "preset_name": "Preset Name",
+  "preset": "Preset",
+  "save_as": "Save As",
+  "enter_preset_name": "Enter Preset Name"
 
 
 }
