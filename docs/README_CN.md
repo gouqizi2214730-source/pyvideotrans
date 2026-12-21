@@ -3,7 +3,6 @@
 > | Sponsors ||
 > | :--- | :--- |
 > | [Recall.ai Meeting Transcription API](https://www.recall.ai/product/meeting-transcription-api?utm_source=github&utm_medium=sponsorship&utm_campaign=jianchang512-pyvideotrans)   | If you’re looking for a transcription API for meetings, consider checking out **[Recall.ai](https://www.recall.ai/product/meeting-transcription-api?utm_source=github&utm_medium=sponsorship&utm_campaign=jianchang512-pyvideotrans)** , an API that works with Zoom, Google Meet, Microsoft Teams, and more |
-> |<a  href="https://apixo.ai/?utm_source=github&amp;utm_medium=sponsorship&amp;utm_campaign=pyvideotrans&amp;utm_content=logo"><img width="200"  alt="apixo-card-mcp-zh" src="https://github.com/user-attachments/assets/4ff099ec-6b49-472e-8f1d-2b486f684775" /></a> | **[APIXO AI](https://apixo.ai/zh?utm_source=github&utm_medium=sponsorship&utm_campaign=pyvideotrans&utm_content=brand_mention)：一站式 AI 视频制作与多模态创作平台** <br>用 Seedream 5.5 制作视频封面与配图，让译制内容更有吸引力。 **[Seedream 5.5 生图 API](https://apixo.ai/zh/models/seedream-5-5?utm_source=github&utm_medium=sponsorship&utm_campaign=pyvideotrans&utm_content=seedream_5_5) 限时七折，输出图像 $0.014/张起**（按输出规格计费，输入图像另计）。<br>支持在线创作、API 与 **[MCP 接入 →](https://apixo.ai/zh/mcp?utm_source=github&utm_medium=sponsorship&utm_campaign=pyvideotrans&utm_content=mcp_page)**，按你的工作流灵活使用。|
 > | [模真真 Mozhenzhen](https://mozhenzhen.com/go/jianchang512) | 买 API 怕买贵？2000+ 模型 · 35 万+ 渠道免费比价找便宜，5000+ 中转站口碑参考，每天领免费额度：[mozhenzhen.com](https://mozhenzhen.com/go/jianchang512)|
 
 ---
@@ -90,23 +89,27 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-### 3. 克隆与安装
+### 3. 安装与启动
 
+*下载源码*
 ```bash
-git clone https://github.com/jianchang512/pyvideotrans.git
+git clone --depth 1 https://github.com/jianchang512/pyvideotrans.git
 cd pyvideotrans
-uv sync
 ```
 
-> 默认不安装 `whisper.net` 本地渠道，若需要全部安装请执行 `uv sync --all-extras`
-> - 单独安装 `whisper.net`：`uv sync --extra dotnet`
-
-### 4. 启动软件
-
-**启动 GUI 界面**:
+*安装依赖并启动软件*
 ```bash
+uv sync
 uv run sp.py
 ```
+
+> **只使用在线 API？** 可以不安装 torch 和本地模型相关依赖：
+> ```bash
+> uv sync --only-group api
+> uv run --no-sync sp.py    # cli.py 和 webui.py 同理，必须在`run`后使用`--no-sync `
+> ```
+> 请保留 `--no-sync`：直接 `uv run` 会安装完整依赖。需要完整安装时执行 `uv sync`。
+
 
 **使用 CLI 命令行**:
 
@@ -128,7 +131,6 @@ uv run cli.py --task tts --name "./subs.srt" --voice_role "zh-CN-YunyangNeural"
 
 **启动 WebUI** (适合远程访问或局域网部署):
 ```bash
-uv sync --extra webui
 uv run webui.py
 ```
 
