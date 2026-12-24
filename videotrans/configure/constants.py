@@ -182,7 +182,7 @@ LOCALLLM_MODELS = "qwen3.6,deepseek-v4-flash"
 ZHIPUAI_MODELS = "glm-5.3,glm-5.2,glm-5.1,glm-5, glm-4.7, glm-4.7-flash, glm-4.6,glm-4.5-flash"
 DEEPSEEK_MODELS = "deepseek-flash,deepseek-v4-pro,deepseek-v4-flash"
 OPENROUTER_MODELS = "~deepseek/deepseek-flash-latest,~deepseek/deepseek-pro-latest,~openai/gpt-astra-latest,~openai/gpt-sol-latest,~openai/gpt-terra-latest,~openai/gpt-luna-latest,openai/gpt-6-astra,openai/gpt-6-astra-pro,qwen/qwen3.8-max-0902,google/gemini-3.8-flash,anthropic/claude-fable-5.1,tencent/hy4-preview,~z-ai/glm-flash-latest,qwen/qwen3.8-flash,z-ai/glm-5.3-flash,~z-ai/glm-latest,z-ai/glm-5.3,qwen/qwen3.8-27b,google/gemini-3.7-flash"
-LITELLM_MODELS = "gpt-4o-mini,gpt-4o,claude-sonnet-4-6,claude-haiku-4-5,deepseek-chat"
+LITELLM_MODELS = "gpt-6-luna,claude-sonnet-4-6,claude-haiku-4-5,deepseek-chat"
 APIROUTE_MODELS = "gpt-5.4-mini,gpt-5.4,claude-sonnet-4-6,deepseek-chat,glm-5"
 OPPER_MODELS = "gpt-5.4-mini,claude-sonnet-4-6,gemini-3.8-flash,deepseek-v4-pro,kimi-k3,mistral-large-2512"
 RUNCRATE_MODELS = "deepseek-ai/DeepSeek-V4.1-Flash,zai-org/GLM-5.3-Flash,zai-org/GLM-5.3,Qwen/Qwen3.8-Flash,openai/gpt-oss-120b,moonshotai/Kimi-K2.6"
@@ -234,7 +234,7 @@ CheaperInference_MODELS = "gpt-5.4-mini,gpt-5.4,claude-sonnet-5,gemini-3.1-pro,d
 SILICONFLOW_MODELS = "tencent/Hy4-preview,zai-org/GLM-5.3,deepseek-ai/DeepSeek-V4-Flash,meituan-longcat/LongCat-2.0,zai-org/GLM-5.2,deepseek-ai/DeepSeek-V4-Pro,Qwen/Qwen3.8-27B"
 AI302_MODELS = "deepseek-v4-pro,deepseek-v4-flash"
 ZIJIEHUOSHAN_MODELS = "doubao-seed-evolving,doubao-seed-2-1-pro-260915,doubao-seed-2-1-turbo-260628,doubao-seed-character-260628,doubao-seed-2-0-pro-260215,doubao-seed-2-0-mini-260428"
-MINIMAX_MODELS = "MiniMax-M3.1-Flash,MiniMax-M3,MiniMax-M2.7,MiniMax-M2.7-highspeed"
+MINIMAX_MODELS = "MiniMax-M3.1-Flash,MiniMax-M4,MiniMax-M3,MiniMax-M2.7,MiniMax-M2.7-highspeed"
 XIAOMI_MODELS = 'mimo-v2.6-flash,mimo-v2.6-pro,mimo-v2.5-pro,mimo-v2.5'
 INFISTAR_MODELS = "gpt-5.4-mini,deepseek-v4-flash,gpt-5.4,claude-sonnet-5,gemini-3.8-flash,qwen3.7-plus"
 
