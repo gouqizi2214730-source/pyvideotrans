@@ -135,7 +135,15 @@ class Audio_Server:
         device_index = 0
         if ":" in device:
             device, device_index = device.split(":", 1)
-
+        # 最大允许同时加载模型数量
+        """根目录下创建 `audio-models-nums.txt`, 里面填写大于1的纯数字，可以设定 Audio.cpp 渠道同时最大加载模型数量，为节省显存/内存，默认该数量为 2，在使用该渠道配音或语音识别任务完成后，必须等待1分钟原模型失活退出后，才可以切换该渠道的其他模型执行任务，否则会报错`cannot load model 'xxxx': max_loaded_models=1 and every loaded model is busy; retry later`.  如果你的内存/显存够大，希望能频繁切换不同模型，可在根目录下创建`audio-models-nums.txt`文件，里面填写大于2的纯数字，越大越可以频繁切换不必等待，例如`3`或`5`等，但注意极端时刻可能同时在内存中存在你填写数量的模型，太大可能爆内存/显存。 某个模型在内存中1分钟后仍未被使用，会自动退出。
+        """
+        max_loaded_models=2
+        try:
+            if  Path(f"{ROOT_DIR}/audio-models-nums.txt").is_file():
+                max_loaded_models=int(Path(f"{ROOT_DIR}/audio-models-nums.txt").read_text())
+        except ValueError:
+            pass
         cfg = {
             "host": "127.0.0.1",
             "port": self.port,
@@ -143,8 +151,8 @@ class Audio_Server:
             "device": int(device_index) if str(device_index).isnumeric() else 0,
             "threads": int(min(max(1, CPU_NUMS), 8)),
             "lazy_load": True,
-            "idle_unload_ms": 120000,
-            "max_loaded_models": 1,
+            "idle_unload_ms": 600000,
+            "max_loaded_models": max_loaded_models,
             "models": [
                 {
                   "id": "nemotron-3-diar",
