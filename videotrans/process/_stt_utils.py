@@ -6,7 +6,7 @@ from ._utils import _write_log
 
 # 距离前面字幕结束超过该ms，强制断句，无视所有规则
 FORCE_SPLIT_MS=2000
-no_space_langs = {'zh', "zh-cn", "zh-tw", 'ja', 'th', 'yue', 'ko', 'km'}
+no_space_langs = {'zh', "zh-cn", "zh-tw", 'ja', 'th', 'yue', 'ko', 'km', 'lo', 'my'}
 # 强标点
 end_punc = set('.?!。？！\n')
 # 弱标点
@@ -45,10 +45,13 @@ def _has_punc(text, punc_set):
 
 
 def _build_text(chunk_words, use_space=False):
-    # 预先移除空格
-    chunk_words = [it.strip() for it in chunk_words]
+    # whisper 的单词自带前导空格，没有前导空格的是前一个单词的一部分，如 " well", "-known"
+    has_space = use_space and any(it.startswith(' ') for it in chunk_words)
+    if not has_space:
+        # 预先移除空格
+        chunk_words = [it.strip() for it in chunk_words]
     if use_space:
-        text_str = " ".join(chunk_words)
+        text_str = ("" if has_space else " ").join(chunk_words)
         # 修复字母语言由于空格连接导致的标点前导空格问题 (如 "Hello , world" -> "Hello, world")
         text_str = re.sub(r'\s+([.,?!:;])', r'\1', text_str)
     else:
