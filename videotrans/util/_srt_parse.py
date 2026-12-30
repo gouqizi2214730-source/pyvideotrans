@@ -18,7 +18,8 @@ def process_text_to_srt_str(input_text: str) -> str:
     text_str_list = []
     for line in text_lines:
         if len(line) > 50:
-            split_lines = re.split(r'(?<=[,.!?;，。！？；])(?![,.!?;，。！？；])', line)
+            # 只在连续标点的末尾断句，保留 1,234.56 这类数字内部的逗号和句点。
+            split_lines = re.split(r'(?<=[,.!?;，。！？；])(?![,.!?;，。！？；]|(?<=\d[.,])\d)', line)
             text_str_list.extend([l.strip() for l in split_lines if l.strip()])
         else:
             text_str_list.append(line)
@@ -41,7 +42,7 @@ def is_srt_string(input_text: str) -> bool:
     if len(text_lines) < 3:
         return False
     first_line_pattern = r'^\d+$'
-    second_line_pattern = r'^\s*?\d{1,2}:\d{1,2}:\d{1,2}(\W\d+)?\s*-->\s*\d{1,2}:\d{1,2}:\d{1,2}(\W\d+)?\s*$'
+    second_line_pattern = r'^\s*?\d+:\d{1,2}:\d{1,2}(\W\d+)?\s*-->\s*\d+:\d{1,2}:\d{1,2}(\W\d+)?\s*$'
     if not re.match(first_line_pattern, text_lines[0].strip()) or not re.match(second_line_pattern,
                                                                                 text_lines[1].strip()):
         return False
@@ -112,11 +113,13 @@ def format_time(s_time="", separate=',') -> str:
         ms = t[1].strip()
     else:
         ms = 0
-    hou = f'{int(hou):02}'
-    min = f'{int(min):02}'[-2:]
-    sec = f'{int(sec):02}'
-    ms = f'{int(str(ms).ljust(3, "0")[:3]):03}'
-    return f"{hou}:{min}:{sec}{separate}{ms}"
+    # Carry overflow instead of truncating it: 125 minutes is 2:05, not
+    # :25, and 75 seconds is 1:15, not an invalid :75 in the output.
+    total_ms = (
+        (int(hou) * 3600 + int(min) * 60 + int(sec)) * 1000
+        + int(str(ms).ljust(3, "0")[:3])
+    )
+    return ms_to_time_string(ms=max(0, total_ms), sepflag=separate)
 
 
 def srt_str_to_listdict(srt_string: str) -> List[SrtItem]:
@@ -376,7 +379,8 @@ def ass_to_srt(src_ass_file, dst_srt_file, get_speaker=False):
                         .replace(r"\n", "\n")
                         .replace(r"\h", " ")
                     )
-                    text = text.strip()
+                    # SRT 用空行分隔字幕，连续换行或移除绘图后留下的空行会截断正文。
+                    text = "\n".join(part for part in text.split("\n") if part.strip()).strip()
 
                     # 如果启用了 get_speaker 且有说话人名字，拼接到字幕前面
                     if text and get_speaker and speaker:

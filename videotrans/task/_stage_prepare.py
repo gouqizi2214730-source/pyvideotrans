@@ -17,6 +17,25 @@ class PrepareMixin:
         Path(self.cfg.cache_folder).mkdir(parents=True, exist_ok=True)
         Path(self.cfg.target_dir).mkdir(parents=True, exist_ok=True)
 
+        # 仅为因同名冲突移入缓存的字幕复用已有文件。例如 en.mp4 英译德，
+        # 若上次已生成 en-en.srt（原文）和 en.srt（译文），优先复用 en-en.srt。
+        # 若只有预载的 en.srt，复制到缓存并标记，在输出目录保存译文时改用 en-de.srt。
+        if self.cfg.app_mode == 'tiqu':
+            published = Path(self.cfg.target_dir) / f"{self.cfg.noextname}.srt"
+            original = Path(self.cfg.target_dir) / f"{self.cfg.noextname}-{self.cfg.source_language_code}.srt"
+            for subtitle in (self.cfg.source_sub, self.cfg.target_sub):
+                cached = Path(subtitle)
+                if cached.parent != Path(self.cfg.cache_folder) or vail_file(cached):
+                    continue
+                supplied = Path(self.cfg.target_dir) / cached.name
+                if subtitle == self.cfg.source_sub and vail_file(original):
+                    supplied = original
+                if vail_file(supplied):
+                    shutil.copy2(supplied, cached)
+                    if (subtitle == self.cfg.source_sub and published.exists()
+                            and supplied.samefile(published)):
+                        self._extraction_source_from_output = True
+
         self._unlink_size0([self.cfg.source_sub, self.cfg.target_sub, self.cfg.targetdir_mp4])
         self.video_info = get_video_info(self.cfg.name)
         self.video_time = self.video_info['time']
@@ -160,7 +179,10 @@ class PrepareMixin:
             return runffmpeg(cmd + enc_qua + [_name], noextname=self.uuid, cmd_dir=self.cfg.cache_folder)
 
         try:
-            hw_decode_args, _, vcodec, enc_args = self._get_hard_cfg(codec="264")
+            # 与上面的软编码一样用质量 18。不带质量参数时编码器按默认值编码：libx264 为 crf 23，h264_nvenc 固定 2Mbps
+            hw_decode_args, _, vcodec, enc_args = self._get_hard_cfg(codec="264", crf=18)
+            if vcodec == 'libx264':
+                enc_args = enc_qua
             cmd = [
                 "-y",
                 "-fflags",
@@ -174,6 +196,7 @@ class PrepareMixin:
                 "-an",
                 "-c:v",
                 vcodec,
+                *enc_args,
                 _name
             ]
             self._subprocess(cmd)
@@ -189,6 +212,7 @@ class PrepareMixin:
                 "-an",
                 "-c:v",
                 "libx264",
+                *enc_qua,
                 _name
             ], noextname=self.uuid, cmd_dir=self.cfg.cache_folder, force_cpu=True)
 

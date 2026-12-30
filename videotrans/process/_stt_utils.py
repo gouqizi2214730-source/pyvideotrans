@@ -6,7 +6,8 @@ from ._utils import _write_log
 
 # 距离前面字幕结束超过该ms，强制断句，无视所有规则
 FORCE_SPLIT_MS=2000
-no_space_langs = {'zh', "zh-cn", "zh-tw", 'ja', 'th', 'yue', 'ko', 'km', 'lo', 'my'}
+# 韩语虽按 CJK 的行长换行，但词语之间要加空格，因此不在此列
+no_space_langs = {'zh', "zh-cn", "zh-tw", 'ja', 'th', 'yue', 'km', 'lo', 'my'}
 # 强标点
 end_punc = set('.?!。？！\n')
 # 弱标点
@@ -14,6 +15,8 @@ comma_punc = set(',;:，；：、')
 # 作为模型原始断句每句末尾的标记，视同弱标点
 origin_end = '▁'
 comma_punc.add(origin_end)
+# 中日文、泰文、老挝文、缅甸文、高棉文的字符(含全角标点)，书写时词语之间不加空格
+unspaced_chars = '\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff00-\uff9f\U00020000-\U0003ffff'
 
 
 def _continues_number(prev_word: str, word: str) -> bool:
@@ -57,6 +60,17 @@ def _build_text(chunk_words, use_space=False):
     else:
         text_str = "".join(chunk_words)
     return text_str.strip()
+
+
+# 语言为 auto 时不知道词语之间是否需要空格，只能按文字判断
+def _fix_auto_spacing(text, language):
+    if language.lower() != 'auto' or not re.search(f'[{unspaced_chars}]', text):
+        return text
+    # 没有任何使用空格的文字字母(只有中日泰等文字、数字和标点)，空格都是多余的，数字也可能被拆开，如 "20 24 年"
+    if not re.search(f'(?![{unspaced_chars}])[^\\W\\d_]', text):
+        return text.replace(' ', '')
+    # 混有使用空格的文字时，只去掉上述文字之间的空格
+    return re.sub(f'(?<=[{unspaced_chars}{origin_end}]) +(?=[{unspaced_chars}])', '', text)
 
 
 # 将数据整理为 word 列表
@@ -282,7 +296,8 @@ def resegment(*, texts, language='en', max_speech_ms=6000, min_speech_ms=3000, l
             if should_split and _continues_number(prev_word_text, w_text):
                 should_split = False
 
-        if should_split:
+        # 第一个词即使超长，前面也没有可结算的子句
+        if should_split and current_chunk:
             # 结算当前子句
             _tmp = {
                 'text': _build_text(current_chunk, use_space),
@@ -337,7 +352,7 @@ def resegment(*, texts, language='en', max_speech_ms=6000, min_speech_ms=3000, l
 
 
     for idx, seg in enumerate(_merged):
-        text = seg['text'].replace(origin_end, ' ')
+        text = _fix_auto_spacing(seg['text'], language).replace(origin_end, ' ')
         if not text.strip(): continue
 
         start_ms = int(seg['start'])
@@ -434,7 +449,7 @@ def resegment_for_spk(*, all_words=None, language='en', max_speech_ms=6000, min_
             if should_split and _continues_number(prev_word_text, w_text):
                 should_split = False
 
-        if should_split:
+        if should_split and current_chunk:
             # 结算当前子句
             _tmp = {
                 'text': _build_text(current_chunk, use_space),
@@ -495,7 +510,7 @@ def resegment_for_spk(*, all_words=None, language='en', max_speech_ms=6000, min_
     _srts = []
     _spks = []
     for idx, seg in enumerate(_merged):
-        text = seg['text'].replace(origin_end, ' ')
+        text = _fix_auto_spacing(seg['text'], language).replace(origin_end, ' ')
         if not text.strip(): continue
         start_raw = format_srt_time(int(seg['start']))
         end_raw = format_srt_time(int(seg['end']))
