@@ -16,6 +16,7 @@ import sys
 import json
 import time
 import asyncio
+import traceback
 from pathlib import Path
 from typing import List
 
@@ -183,6 +184,20 @@ def _lang_code_from_display(d):
         if name == d:
             return code
     return d
+
+
+def _target_code_from_display(d):
+    return _lang_code_from_display(d) if d and d != "-" else None
+
+
+def _voice_roles_for_target(tts_idx, target_display):
+    target_code = _target_code_from_display(target_display)
+    if not target_code:
+        return ["No"]
+    try:
+        return role_menu(tts_idx, langcode=target_code) or ["No"]
+    except Exception:
+        return ["No"]
 
 
 def _tts_index_from_display(d):
@@ -1052,19 +1067,7 @@ def build_ui():
                         _init_target = _user_params.get(
                             "target_language", DEFAULT_TARGET_LANG
                         )
-                        _init_langcode = (
-                            _lang_code_from_display(_init_target)
-                            if _init_target and _init_target != "-"
-                            else None
-                        )
-                        try:
-                            _init_roles = role_menu(
-                                _init_tts_idx, langcode=_init_langcode
-                            )
-                            if not _init_roles:
-                                _init_roles = ["No"]
-                        except Exception:
-                            _init_roles = ["No"]
+                        _init_roles = _voice_roles_for_target(_init_tts_idx, _init_target)
                         _saved_role = _user_params.get("voice_role", "No")
                         _init_role_val = (
                             _saved_role
@@ -1249,16 +1252,10 @@ def build_ui():
                         choice = prev
                         warning = f"⚠️ {msg}"
                     tts_idx = _tts_index_from_display(choice)
-                    lang_code = _lang_code_from_display(target_display)
-                    try:
-                        roles = role_menu(tts_idx, langcode=lang_code)
-                        if not roles:
-                            roles = ["No"]
-                    except Exception:
-                        roles = ["No"]
+                    roles = _voice_roles_for_target(tts_idx, target_display)
                     return (
                         choice,
-                        gr.update(choices=roles, value=roles[0] if roles else "No"),
+                        gr.update(choices=roles, value=roles[0]),
                         warning,
                     )
 
@@ -1280,14 +1277,8 @@ def build_ui():
 
                 def update_voice_roles(tts_display, target_display):
                     tts_idx = _tts_index_from_display(tts_display)
-                    lang_code = _lang_code_from_display(target_display)
-                    try:
-                        roles = role_menu(tts_idx, langcode=lang_code)
-                        if not roles:
-                            roles = ["No"]
-                    except Exception:
-                        roles = ["No"]
-                    return gr.update(choices=roles, value=roles[0] if roles else "No")
+                    roles = _voice_roles_for_target(tts_idx, target_display)
+                    return gr.update(choices=roles, value=roles[0])
 
                 target_lang.change(
                     fn=update_voice_roles,
@@ -1322,39 +1313,47 @@ def build_ui():
                         loop_bgm_name,
                         backaudio_volume_val,
                         cuda_val,
-                        device_val,
+                        device_val=None,
                 ):
                     print(f"{file_path=}")
                     if not file_path:
                         yield tr("Please select a video or audio file first"), None, [], _BTN_IDLE
                         return
-                    if device_val:
-                        _user_settings["device_name"] = device_val
-                        _save_settings(_user_settings)
-                        if device_val == "cpu":
-                            cuda_val = False
-                        elif str(device_val).startswith(("vulkan", "cuda")):
-                            cuda_val = True
-                    app_cfg.current_status = "ing"
-                    # 清空上次的日志、预览和输出，显示执行中状态
-                    yield "", None, [], _BTN_RUNNING
-
                     log_lines = []
 
                     def log(msg):
                         log_lines.append(f"[{time.strftime('%H:%M:%S')}] {msg}")
                         return "\n".join(log_lines)
 
-                    recogn_idx = _recogn_index_from_display(recogn_display)
-                    translate_idx = _translate_index_from_display(translate_display)
-                    tts_idx = _tts_index_from_display(tts_display)
-                    source_code = _lang_code_from_display(source_display)
-                    target_code = _lang_code_from_display(target_display)
-                    subtitle_val = SUBTITLE_TYPES.get(subtitle_type_name, 1)
-                    fix_punc_val = PUNC_OPTIONS.get(fix_punc_name, 0)
-                    loop_bgm_val = LOOP_BGM_OPTIONS.get(loop_bgm_name, 0)
-
                     try:
+                        target_code = _target_code_from_display(target_display)
+                        subtitle_val = SUBTITLE_TYPES.get(subtitle_type_name, 1)
+                        if not target_code:
+                            if voice_role_name and voice_role_name != "No":
+                                yield tr("Target language is required for dubbing"), None, [], _BTN_IDLE
+                                return
+                            if subtitle_val > 0:
+                                yield tr("Target language must be selected to embed subtitles"), None, [], _BTN_IDLE
+                                return
+
+                        if device_val:
+                            _user_settings["device_name"] = device_val
+                            _save_settings(_user_settings)
+                            if device_val == "cpu":
+                                cuda_val = False
+                            elif str(device_val).startswith(("vulkan", "cuda")):
+                                cuda_val = True
+                        app_cfg.current_status = "ing"
+                        # 清空上次的日志、预览和输出，显示执行中状态
+                        yield "", None, [], _BTN_RUNNING
+
+                        recogn_idx = _recogn_index_from_display(recogn_display)
+                        translate_idx = _translate_index_from_display(translate_display)
+                        tts_idx = _tts_index_from_display(tts_display)
+                        source_code = _lang_code_from_display(source_display)
+                        fix_punc_val = PUNC_OPTIONS.get(fix_punc_name, 0)
+                        loop_bgm_val = LOOP_BGM_OPTIONS.get(loop_bgm_name, 0)
+
                         app_cfg.exit_soft = False
                         app_cfg.exec_mode = "cli"
 
@@ -1444,7 +1443,7 @@ def build_ui():
                                 tr(
                                     "Language: {} -> {}  Role: {}",
                                     source_code,
-                                    target_code,
+                                    target_code or "-",
                                     voice_role_name,
                                 )
                             ),
@@ -1487,6 +1486,8 @@ def build_ui():
                             ),
                         ]
                         for stage_name, method, done_msg in stages:
+                            if method == "trans" and not target_code:
+                                continue
                             yield log(stage_name), None, [], _BTN_RUNNING
                             getattr(trk, method)()
                             if method != "assembling":
@@ -1623,7 +1624,6 @@ if __name__ == "__main__":
     """,
         )
     except Exception as e:
-        import traceback
         traceback.print_exc()
         print(tr("\nLaunch failed: {}", e))
     finally:

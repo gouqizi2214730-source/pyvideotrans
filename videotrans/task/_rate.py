@@ -220,6 +220,7 @@ def _cut_video_get_duration(task, novoice_mp4_original, preset, crf, fps_mode)->
 
             cmd_backup.append(os.path.basename(task['filename']))
             tools.runffmpeg(cmd_backup, force_cpu=True, cmd_dir=work_dir)
+            pts_factor = 1.0
 
         # 再次检查
         if file_path.exists() and file_path.stat().st_size >= 1024:
@@ -230,6 +231,9 @@ def _cut_video_get_duration(task, novoice_mp4_original, preset, crf, fps_mode)->
                 real_time = source_duration_ms
 
             task['actual_duration'] = real_time
+            # CFR 可能丢帧或补帧，自定义参数也可能覆盖 setpts。只在默认 VFR 下返回片内时间比例。
+            if 'vfr' in fps_mode and not settings.get('ffmpeg_cmd'):
+                task['pts_factor'] = pts_factor
             logger.debug(f"{flag}, 变速后实际时长: {real_time}ms, 实际时长-目标时长={real_time - target_duration_ms}ms")
         else:
             task['actual_duration'] = 0
@@ -695,6 +699,13 @@ class SpeedRate:
             if clip['target_time'] < clip['end'] - clip['start']
         }
 
+        # 首段从 0 开始加速时，片头空白也会缩短。按片内时间比例换算，避免计入片尾误差。
+        first = processed_clips[0]
+        pts_factor = first.get('pts_factor', 1.0)
+        if (self.should_video_speedup and first['tts_index'] == 0 and first['start'] == 0
+                and first.get('actual_duration', 0) > 0 and 0 < pts_factor < 1):
+            self.audio0_left_pad = round(self.audio0_left_pad * pts_factor)
+
         # 仅视频慢速：配音不变速，但时间轴同样要以视频片段实际时长为准，否则每条几十毫秒的误差会不断累积
         only_slow_video = not self.should_audiorate and not self.should_video_speedup
         # 片段生成失败的字幕是否保留配音：仅视频慢速时，或有字幕没有片段时(如开始时间相同)保留，其他情况丢弃
@@ -744,8 +755,9 @@ class SpeedRate:
         valid_cnt = 0
         for clip in processed_clips:
             if clip.get('actual_duration', 0) > 0 and Path(clip['filename']).exists():
-                path = Path(clip['filename']).as_posix()
-                txt_content.append(f"file '{path}'")
+                # 切片和清单在同一目录，只写文件名，避免缓存路径中的单引号影响解析。
+                name = Path(clip['filename']).name
+                txt_content.append(f"file '{name}'")
                 valid_cnt += 1
             else:
                 logger.error(f"[Video-Concat] 忽略无效片段: {clip=}")
@@ -887,7 +899,7 @@ class SpeedRate:
                 total_audio_duration += gap
 
             dubb_len = 0
-            if it.get('filename') and Path(it['filename']).exists():
+            if tools.vail_file(it.get('filename')):
                 audio_concat_list.append(it['filename'])
                 dubb_len = len(AudioSegment.from_file(it['filename']))
             elif it.get('filename'):
@@ -1023,12 +1035,15 @@ class TtsSpeedRate(SpeedRate):
         logger.debug("[Audio] 开始对齐拼接...")
 
         audio_concat_list = []
+        # 已拼接音频的总时长
+        _total_ms = 0
 
         # 恢复原始时间轴
         for i, it in enumerate(self.queue_tts):
             # 添加前导静音
             if i == 0 and it['start_time'] > 0:
                 audio_concat_list.append(self._create_silen_file(f"gap_{i}", it['start_time']))
+                _total_ms = it['start_time']
 
             # 真实配音时长
             if it.get('filename') and Path(it['filename']).exists():
@@ -1037,7 +1052,9 @@ class TtsSpeedRate(SpeedRate):
             else:
                 audio_concat_list.append(self._create_silen_file(f"sub_{i}", it['source_duration']))
                 dubb_len = it['source_duration']
-            # 如果真实配音短于字幕区间，末尾添加静音
-            if dubb_len < it['source_duration']:
-                audio_concat_list.append(self._create_silen_file(f"end_{i}", it['source_duration'] - dubb_len))
+            _total_ms += dubb_len
+            # 配音在字幕区间结束前播完，添加静音到区间末尾。开始时间相同的字幕没有可用区间，其配音超出的时长由此处静音吸收，避免后续配音全部延后
+            if _total_ms < it['end_time']:
+                audio_concat_list.append(self._create_silen_file(f"end_{i}", it['end_time'] - _total_ms))
+                _total_ms = it['end_time']
         self._exec_concat_audio(audio_concat_list)
